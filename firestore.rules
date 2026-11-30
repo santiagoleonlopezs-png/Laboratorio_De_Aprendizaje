@@ -1386,10 +1386,31 @@ function msPosition(code,id,d) {
     && d.offer.round == t.round
     && d.offer.diff(get(/databases/$(database)/documents/mesa_acuerdos_sessions/$(code)/tables/$(id)/history/$(d.offer.id)).data).affectedKeys().hasOnly(['createdAt']);
 }
+// One immutable answer per participant and proposal version; positions retains the latest vote.
+function msRecordResponses(n,o,uid) {
+  let before = o.get('responses',{});
+  let after = n.get('responses',{});
+  let mine = before.get(uid,{});
+  let next = after.get(uid,{});
+  let p = n.positions.get(uid,null);
+  let prior = o.positions.get(uid,null);
+  let previousId = prior == null ? '' : prior.offer.id;
+  return before is map && after is map
+    && after.diff(before).affectedKeys().hasOnly([uid])
+    && (n.positions == o.positions ? after == before :
+      p != null && next is map && mine is map
+      && p.offer.id != previousId && !mine.keys().hasAny([p.offer.id])
+      && next.get(p.offer.id,null) == p
+      && next.diff(mine).changedKeys().size() == 0
+      && next.diff(mine).removedKeys().size() == 0
+      && next.diff(mine).addedKeys().hasOnly([p.offer.id,previousId])
+      && (prior == null ? !next.keys().hasAny(['']) : next.get(previousId,null) == prior || mine.keys().hasAny([previousId])));
+}
 function msChangeState(code,id,n,o) {
   let t = msTable(code,id);
   let uid = request.auth.uid;
-  return n.keys().hasOnly(['round','offers','positions','readyClose','readyNext','updatedAt']) && n.round == t.round && n.updatedAt == request.time
+  return n.keys().hasOnly(['round','offers','positions','responses','readyClose','readyNext','updatedAt']) && n.round == t.round && n.updatedAt == request.time
+    && msRecordResponses(n,o,uid)
     && n.offers.keys().hasOnly(t.roster) && n.positions.keys().hasOnly(t.roster) && n.readyClose.keys().hasOnly(t.roster) && n.readyNext.keys().hasOnly(t.roster)
     && n.offers.diff(o.offers).affectedKeys().hasOnly([uid]) && n.positions.diff(o.positions).affectedKeys().hasOnly([uid])
     && n.readyClose.diff(o.readyClose).affectedKeys().hasOnly([uid]) && n.readyNext.diff(o.readyNext).affectedKeys().hasOnly([uid])
