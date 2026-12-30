@@ -1,6 +1,6 @@
-# Laboratorio de Aprendizaje y Decisión
+# Arena de práctica
 
-Hub de simuladores del **Laboratorio de Aprendizaje y Decisión**. Diseño oscuro y azul eléctrico.
+Hub de simuladores del **Arena de práctica**. Diseño oscuro y azul eléctrico.
 
 ## Ejecutar
 
@@ -59,7 +59,7 @@ La descarga verifica la sesión y el rol de facilitador y lee `players` e `ident
 
 **Eliminar salas:** en **Facilitador → Mis salas**, cada sala tiene **Eliminar sala**. La confirmación identifica la sala y la cantidad de partidas que se borrarán. Requiere una sesión con rol de facilitador; elimina también partidas históricas que ya no figuren en el historial limitado a 100 entradas, sus participantes, respuestas y tableros públicos accesibles. Los bancos de preguntas y otras salas se conservan. Primero se bloquea el ingreso y la creación de partidas en esa sala; las inscripciones usan una transacción para impedir registros durante el borrado. Las operaciones se dividen en lotes de hasta 400. Si la conexión se interrumpe, la sala queda con **Reintentar eliminación**, sin perder las referencias necesarias para continuar. Cuando Firebase no permite consultar o borrar la subcolección pública de ranking, se elimina la información accesible y se informa expresamente de esa limitación. La app no afirma haber borrado esos tableros restringidos.
 
-Las pantallas y los créditos de todos los simuladores usan **Laboratorio de Aprendizaje y Decisión**. Las preguntas y respuestas de SaberON emplean una tipografía más ligera, conservando contraste y legibilidad.
+Las pantallas y los créditos de todos los simuladores usan **Arena de práctica**. Las preguntas y respuestas de SaberON emplean una tipografía más ligera, conservando contraste y legibilidad.
 
 La implementación usa las colecciones existentes `gc_quiz_live` y `gc_quiz_banks`, sin agregar colecciones, índices ni cambios a `firestore.rules`. Conserva el modelo de confianza del quiz pedagógico: no convierte los puntajes calculados en el navegador en una evaluación protegida contra manipulación.
 
@@ -190,7 +190,7 @@ Se preserva el juego anterior: ocho rondas, presupuesto, cinco indicadores, efec
 
 Las claves web de Firebase son claves *públicas de cliente*, no credenciales administrativas. Nunca colocar claves privadas, credenciales de administrador ni secretos en este repositorio.
 
-© 2026 Laboratorio de Aprendizaje y Decisión. Todos los derechos reservados.
+© 2026 Arena de práctica. Todos los derechos reservados.
 
 # Mesa de Acuerdos · relaciones sindicales
 
