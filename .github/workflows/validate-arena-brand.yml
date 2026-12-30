@@ -1,0 +1,33 @@
+name: Verificar identidad de Arena de práctica
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+jobs:
+  identidad:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Encabezados y enlaces del catálogo
+        working-directory: .
+        run: |
+          node <<'NODE'
+          const fs=require('node:fs'),assert=require('node:assert/strict');
+          const html=fs.readFileSync('index.html','utf8');
+          assert.match(html,/<title>Arena de práctica \| HACERLO<\/title>/);
+          assert.match(html,/id="experiencias"/);
+          assert.match(html,/id="laboratorio"/);
+          assert.match(html,/href="#laboratorio"/);
+          for(const file of fs.readdirSync('.').filter(v=>v.endsWith('.html'))){
+            const content=fs.readFileSync(file,'utf8');
+            assert.doesNotMatch(content,/Laboratorio de Aprendizaje y Decisión|LABORATORIO DE<br>APRENDIZAJE Y DECISIÓN/);
+            assert.match(content,/Arena de práctica|ARENA DE PRÁCTICA/);
+            if(file!=='index.html')assert.match(content,/index.html#experiencias/);
+          }
+          console.log('Arena de práctica: marca, títulos y navegación conservada.');
+          NODE
+          node --check hub.js

@@ -1,7 +1,7 @@
 'use strict';
 /* La ley y la cultura. Módulo independiente: no comparte colecciones ni modifica SaberON. */
 const LC_ROOT='ley_cultura_rooms';
-const LC_FIREBASE_APP='ley-cultura-sesiones-v2'; // Autenticación aislada del resto del Laboratorio.
+const LC_FIREBASE_APP='ley-cultura-sesiones-v2'; // Autenticación aislada del resto de la Arena de práctica.
 const LC_ROUNDS=[
  {title:'Desconexión laboral',legal:'Ley 2191 de 2022',brief:'La ley regula la desconexión laboral y la protección del tiempo de descanso, con las excepciones legales aplicables.',reflection:'¿Cómo cambió tu decisión cuando el equipo expresó expectativas distintas sobre la disponibilidad?',
   question:'Terminó tu jornada de trabajo. Llega una solicitud para realizar una tarea que puede esperar hasta mañana.',
@@ -337,7 +337,7 @@ function renderReport(){const has=!!S.room;$('noReport').classList.toggle('hidde
 }
 function bind(){document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.back)));$('hostEntry').addEventListener('click',()=>show('hostLoginView'));$('loginForm').addEventListener('submit',hostLogin);$('joinForm').addEventListener('submit',joinRoom);$('hostLogout').addEventListener('click',()=>logout().catch(failure));$('createForm').addEventListener('submit',createRoom);$('resumeForm').addEventListener('submit',resumeRoom);$('refreshHistory').addEventListener('click',refreshHistory);document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));$('historyList').addEventListener('click',async e=>{const button=e.target.closest('[data-room]');if(button)try{await openHostRoom(button.dataset.room);setTab('report');}catch(error){failure(error);}});$('liveActions').addEventListener('click',e=>{const button=e.target.closest('[data-action]');if(button)handleLiveAction(button.dataset.action);});$('reopenBtn').addEventListener('click',()=>reopen().catch(failure));$('openReport').addEventListener('click',()=>setTab('report'));$('projectButton').addEventListener('click',()=>{S.projecting=!S.projecting;renderReport();});$('copyCode').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(joinUrl());toast('Enlace copiado.');}catch{toast(joinUrl());}});$('studentActivity').addEventListener('submit',event=>{if(event.target.id==='decisionForm')submitDecision(event);if(event.target.id==='peerForm')submitPeer(event);});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.mode==='host'&&S.room)void verifyRoster(true);});window.addEventListener('focus',()=>{if(S.mode==='host'&&S.room&&Date.now()-S.roster.verifiedAt>3500)void verifyRoster(true);});$('joinCode').value=(new URLSearchParams(location.search).get('sala')||'').toUpperCase();}
 function init(){try{
-  if(!window.FIREBASE_CONFIG?.projectId)throw Error('No se encontró la configuración Firebase del Laboratorio.');
+  if(!window.FIREBASE_CONFIG?.projectId)throw Error('No se encontró la configuración Firebase de la Arena de práctica.');
   // Cada experiencia usa una instancia con su propia clave de autenticación.
   // La persistencia por pestaña impide que entrar como estudiante cierre el panel
   // del facilitador en otra pestaña del mismo navegador.
